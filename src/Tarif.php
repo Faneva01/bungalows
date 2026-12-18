@@ -65,4 +65,36 @@ final class Tarif
         }
         return $detail;
     }
+
+    /**
+     * R7 : nombre minimal de nuits d'un séjour. L'exigence la plus forte s'applique.
+     *  5 nuits si une nuit tombe du 24 décembre au 1er janvier (inclus) ;
+     *  sinon 3 nuits si une nuit est de haute saison ;
+     *  sinon 1 nuit.
+     */
+    public static function sejourMinimal(string $arrivee, string $depart): int
+    {
+        $minimum = 1;
+        foreach (Dates::nuits($arrivee, $depart) as $nuit) {
+            $md = substr($nuit, 5); // « mois-jour »
+            if ($md >= '12-24' || $md <= '01-01') {
+                return 5; // c'est le maximum possible : inutile de continuer
+            }
+            if (self::saison($nuit) === self::HAUTE) {
+                $minimum = 3;
+            }
+        }
+        return $minimum;
+    }
+
+    /** R7 : refuse un séjour plus court que le minimum. Retourne la liste des erreurs (vide = OK). */
+    public static function verificationSejourMinimal(string $arrivee, string $depart): array
+    {
+        $minimum = self::sejourMinimal($arrivee, $depart);
+        $nuits = Dates::ecartJours($arrivee, $depart);
+        if ($nuits < $minimum) {
+            return ["Séjour minimal de $minimum nuit(s) pour ces dates : $nuits nuit(s) demandée(s)."];
+        }
+        return [];
+    }
 }

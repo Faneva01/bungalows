@@ -22,7 +22,8 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 2 | 18/12 12h29 | 1 | Contrôle de la capacité de place| `16bc425` | Tester 2 adultes et 2 enfants pour Ylang: refus| |
 | 3 | 18/12 12h40 | 1 | Controle de sejour: un séjour de plus de 30 nuits ou sans adulte est maintenant refusé | `735861e` |Tester 0 adulte: refus; tester un sejour plus de 30j: refus | |
 | 4 | 18/12 13h39 | 2 |Calcul de la saison de chaque nuit| `57421b1` | Séjour du 13/12 au 17/12/2026, jour au 01/12 : nuits du 13 et 14 en BASSE (100 %), nuits du 15 et 16 en HAUTE (150 %) | Haute saison de fin d'année à cheval sur deux années (15/12 au 05/01) : testée en deux morceaux |
-| 5 | 18/12 14h01 | 2 | Majoration de 20 % des nuits du vendredi et du samedi, et prix d'une nuit (base × saison % × week-end % / 10 000) | `a1b2c3d` | Ylang du 17 au 21/12/2026, jour au 01/12 : 180 000, 216 000, 216 000 et 180 000 Ar, soit 792 000 Ar au total | |
+| 5 | 18/12 14h01 | 2 | Majoration de 20 % des nuits du vendredi et du samedi, et prix d'une nuit (base × saison % × week-end % / 10 000) | `d36d62b` | Ylang du 17 au 21/12/2026, jour au 01/12 : 180 000, 216 000, 216 000 et 180 000 Ar, soit 792 000 Ar au total | |
+| 6 | 18/12 14h25 | 2 | Séjour minimal : 5 nuits autour du 24/12 au 01/01, 3 nuits en haute saison, sinon 1 nuit | `a1b2c3d` | Ylang du 24 au 26/12/2026 refusé (2 nuits au lieu de 5), Vanille du 20 au 25/12/2026 accepté | |
 
 ## Relectures croisées 
 

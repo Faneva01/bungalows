@@ -54,10 +54,10 @@ function jourDuFormulaire(): string
     return $jour !== '' ? $jour : date('Y-m-d');
 }
 
-// À AJOUTER PAR VOUS (voir tp-etudiant.md) :
-//   POST /devis          calcule et affiche le devis, ou les refus
 Flight::route('GET /', fn () => page());
 
+// À AJOUTER PAR VOUS (voir tp-etudiant.md) :
+//   POST /devis          calcule et affiche le devis, ou les refus
 Flight::route('POST /devis', function () {
     $demande = demande();
     $jour = jourDuFormulaire();
@@ -71,8 +71,7 @@ Flight::route('POST /devis', function () {
         return;
     }
 
-    
-    // 2. Validation de la demande (R1, R3, R4)
+    // 2. Validation de la demande (R1, R3, R4, R7)
     $erreurs = Validation::verifier($demande, (int) $bungalow['capacite'], $jour);
 
     // 3. Disponibilité (R2) : seulement si la demande est valide
@@ -84,7 +83,7 @@ Flight::route('POST /devis', function () {
         }
     }
 
-    // 4. Affichage : les refus, ou demande acceptable
+    // 4. Affichage : les refus, ou le détail des nuits (R5, R6)
     if (count($erreurs) > 0) {
         $resultat = ['erreurs' => $erreurs, 'reservable' => false];
         page(['saisie' => $demande, 'resultat' => $resultat]);
@@ -100,6 +99,7 @@ Flight::route('POST /devis', function () {
         page(['saisie' => $demande, 'resultat' => $resultat, 'message' => $message]);
     }
 });
+
 //   POST /reserver       enregistre la réservation
 //   POST /annuler/@id    annule une réservation
 
