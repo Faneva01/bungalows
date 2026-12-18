@@ -20,6 +20,7 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 |---|---|---|---|---|---|---|---|
 | 1 | 18/12 matin | Claude , Google AI | Niveau 1 : Correction des fonctions sur `Disponibilite` et de `POST /devis`, aide pour corriger la fusion avec A | Gardée | logiques et syntaxes | 15 jeux d'essai du niveau 1 : OK | `9afc02d`, `40011ce` |
 | 2 | 18/12 après-midi | Claude et Chatgpt| Niveau 2 : verification `Paiement`  et suite de `POST /devis` | Gardée | Arrangement du code et les requêtes | Devis A à H : net, taxe, acompte OK | `fa5e829`, `af85083`, `90b266e` |
+| 3 | 18/12 après-midi | Claude | Niveau 3 : Amelioration sur `Reservation`, `POST /reserver`, syntaxe pour `concurrence.php` | Gardée | Requetes et otpimisations fonctions | `concurrence.php` : 2 puis 1 réservation | `760589f`, `d50eaea`, `106614c` |
 
 ## Bilan personnel (trois à cinq lignes)
 
