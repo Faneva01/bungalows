@@ -66,6 +66,27 @@ final class Tarif
         return $detail;
     }
 
+    /** Prix de chaque nuit d'un séjour, sous la forme [nuit => prix] (ex. ['2027-01-10' => 120000, ...]). */
+    public static function prixNuits(int $prixBase, string $arrivee, string $depart): array
+    {
+        $prix = [];
+        foreach (Dates::nuits($arrivee, $depart) as $nuit) {
+            $prix[$nuit] = self::prixNuit($prixBase, $nuit);
+        }
+        return $prix;
+    }
+
+    /** R9 : true si au moins une nuit du séjour est de haute saison (pas de remise de fidélité alors). */
+    public static function hauteSaison(string $arrivee, string $depart): bool
+    {
+        foreach (Dates::nuits($arrivee, $depart) as $nuit) {
+            if (self::saison($nuit) === self::HAUTE) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /**
      * R7 : nombre minimal de nuits d'un séjour. L'exigence la plus forte s'applique.
      *  5 nuits si une nuit tombe du 24 décembre au 1er janvier (inclus) ;
