@@ -173,4 +173,31 @@ Flight::route('POST /annuler/@id', function (string $id) {
     page(['message' => ['type' => $type, 'texte' => $annulation['texte']]]);
 });
 
+// POST /prochaine-date
+Flight::route('POST /prochaine-date', function () {
+    $d = Flight::request()->data;
+    $idBungalow = (int) $d->id_bungalow;
+    $nbNuits = (int) $d->nb_nuits;
+    $debut = (string) $d->debut;
+
+    $disponibilite = new Disponibilite(Base::ouvrir());
+    $bungalow = $disponibilite->trouverBungalow($idBungalow);
+
+    if ($bungalow === null) {
+        $message = ['type' => 'erreur', 'texte' => "Ce bungalow n'existe pas."];
+    } elseif (Dates::lire($debut) === null) {
+        $message = ['type' => 'erreur', 'texte' => "La date de début n'est pas une vraie date."];
+    } elseif ($nbNuits < 1 || $nbNuits > 30) {
+        $message = ['type' => 'erreur', 'texte' => 'Le nombre de nuits doit être entre 1 et 30.'];
+    } else {
+        $date = $disponibilite->prochaineArriveeLibre($idBungalow, $nbNuits, $debut);
+        if ($date === null) {
+            $date = 'aucune dans un horizon d\'un an';
+        }
+        $message = ['type' => 'ok', 'texte' => 'Prochaine arrivée libre pour ' . $bungalow['nom']
+            . " ($nbNuits nuit(s)) à partir du $debut : $date"];
+    }
+    page(['message' => $message]);
+});
+
 Flight::start();
