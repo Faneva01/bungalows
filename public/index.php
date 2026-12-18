@@ -64,6 +64,9 @@ Flight::route('POST /devis', function () {
     //R1: veification des dates
     $erreurs = Dates::verificationDates($d['arrivee'], $d['depart'], jourDuFormulaire());
 
+    //R4: au moins un adulte
+    $erreurs = array_merge($erreurs, Validation::adultes($d['adultes']));
+
     //R3: capacité du bungalow
     $st = Base::ouvrir()->prepare('SELECT capacite FROM bungalow WHERE id = ?');
     $st->execute([$d['id_bungalow']]);

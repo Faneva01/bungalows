@@ -21,4 +21,10 @@ final class Validation
         }
         return [];
     }
+
+    /** R4 : au moins un adulte. Retourne la liste des erreurs (vide = OK). */
+    public static function adultes(int $adultes): array
+    {
+        return $adultes >= 1 ? [] : ['Il faut au moins un adulte.'];
+    }
 }

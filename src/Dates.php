@@ -10,6 +10,9 @@ use DateTimeImmutable;
  */
 final class Dates
 {
+    /** R4 : durée maximale d'un séjour, en nuits. */
+    public const NUITS_MAX = 30;
+
     /** Retourne la date, ou null si le texte n'est pas une vraie date (ex. 2027-02-30). */
     public static function lire(string $texte): ?DateTimeImmutable
     {
@@ -45,26 +48,38 @@ final class Dates
         return $liste;
     }
 
-
-    public static function verificationDates(string $arrivee, string $depart, string $jour): array{
+    /**
+     * R1 : contrôle des dates d'une demande. Retourne la liste des erreurs (vide = dates valides).
+     * $jour est la date du jour du formulaire (simulation), pas forcément la vraie date.
+     */
+    public static function verificationDates(string $arrivee, string $depart, string $jour): array
+    {
         $erreurs = [];
         $arriveeOk = self::lire($arrivee) !== null;
-        $departOk  = self::lire($depart) !== null;
+        $departOk = self::lire($depart) !== null;
 
-        if(!$arriveeOk){
+        if (!$arriveeOk) {
             $erreurs[] = "La date d'arrivée n'est pas une vraie date (format AAAA-MM-JJ attendu).";
-        } 
-        if(!$departOk){
+        }
+        if (!$departOk) {
             $erreurs[] = "La date de départ n'est pas une vraie date (format AAAA-MM-JJ attendu).";
-        }  
-        if(!$arriveeOk || !$departOk){
-            return $erreurs;
+        }
+        if (!$arriveeOk || !$departOk) {
+            return $erreurs; // inutile de comparer des dates invalides
         }
 
-        if (self::lire($jour) !== null && self::ecartJours($jour, $arrivee) < 0)
+        // Arriver le jour même est permis : écart 0 accepté, négatif refusé.
+        if (self::lire($jour) !== null && self::ecartJours($jour, $arrivee) < 0) {
             $erreurs[] = "La date d'arrivée est dans le passé.";
-        if (self::ecartJours($arrivee, $depart) < 1)
+        }
+        // Départ strictement après l'arrivée : au moins une nuit.
+        if (self::ecartJours($arrivee, $depart) < 1) {
             $erreurs[] = "Le départ doit être strictement après l'arrivée.";
+        }
+        // R4 : 30 nuits au plus.
+        if (self::ecartJours($arrivee, $depart) > self::NUITS_MAX) {
+            $erreurs[] = 'Un séjour dure ' . self::NUITS_MAX . ' nuits au plus.';
+        }
         return $erreurs;
     }
 }
