@@ -6,6 +6,7 @@ require __DIR__ . '/../vendor/autoload.php';
 
 use Bungalows\Base;
 use Bungalows\Dates;
+use Bungalows\Validation;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
@@ -59,7 +60,15 @@ Flight::route('GET /', fn () => page());
 
 Flight::route('POST /devis', function () {
     $d = demande();
+
+    //R1: veification des dates
     $erreurs = Dates::verificationDates($d['arrivee'], $d['depart'], jourDuFormulaire());
+
+    //R3: capacité du bungalow
+    $st = Base::ouvrir()->prepare('SELECT capacite FROM bungalow WHERE id = ?');
+    $st->execute([$d['id_bungalow']]);
+    $bungalow = $st->fetch();
+    $erreurs = array_merge($erreurs, Validation::capacite($d['adultes'], $d['enfants'], (int) $bungalow['capacite']));
 
     page([
         'saisie'   => $d,

@@ -1,0 +1,24 @@
+<?php
+declare(strict_types=1);
+
+namespace Bungalows;
+
+/** Contrôles d'une demande de séjour qui ne concernent pas les dates. */
+final class Validation
+{
+    /** Places occupées : adultes + enfants/2, arrondi à l'entier supérieur (2 enfants = 1 place). */
+    public static function placesOccupees(int $adultes, int $enfants): int
+    {
+        return $adultes + intdiv($enfants + 1, 2);
+    }
+
+    /** R3 : la capacité du bungalow n'est pas dépassée. Retourne la liste des erreurs (vide = OK). */
+    public static function capacite(int $adultes, int $enfants, int $capacite): array
+    {
+        $places = self::placesOccupees($adultes, $enfants);
+        if ($places > $capacite) {
+            return ["Capacité dépassée : $places place(s) nécessaire(s) pour $adultes adulte(s) et $enfants enfant(s), le bungalow en offre $capacite."];
+        }
+        return [];
+    }
+}

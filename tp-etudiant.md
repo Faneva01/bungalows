@@ -110,7 +110,7 @@ L'usage d'un assistant IA est **autorisé, à condition de le déclarer** dans v
 | R4 | Un séjour dure **30 nuits au plus**. Il faut **au moins un adulte**. |
 
 ## 2.2 Tarification (niveau 2)
-
+Vérification
 | N° | Exigence |
 |---|---|
 | R5 | **Saison**, selon la date de chaque nuit : <br>• **haute (150 %)** : du 15 juillet au 15 septembre, et du 15 décembre au 5 janvier ; <br>• **moyenne (120 %)** : du 1er mai au 14 juillet, et du 16 septembre au 30 novembre ; <br>• **basse (100 %)** : le reste (6 janvier au 30 avril, 1er au 14 décembre). Bornes incluses. |
