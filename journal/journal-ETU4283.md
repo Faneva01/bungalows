@@ -1,8 +1,8 @@
 # Journal de bord individuel
 
-**Nom et prénom :** NOM Prénom
-**Numéro étudiant :** ETU0000
-**Binôme avec :** NOM Prénom (ETU0000)
+**Nom et prénom :** RATSARAHASIMBOLA Fanevasoa Fidèle
+**Numéro étudiant :** ETU004283
+**Binôme avec :** RAZAFIARIMANANA Jeannie Philberthe (ETU4279)
 
 ## Mode d'emploi
 
