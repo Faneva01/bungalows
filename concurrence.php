@@ -96,4 +96,4 @@ echo "   client 1 : COMMIT\n";
 // Le client 2 réessaie : le bungalow est maintenant pris
 $id = (new Reservation($client2))->reserver($demande, $devis, '2026-12-18');
 echo "   client 2 réessaie : " . ($id === null ? 'REFUSÉ (bungalow occupé)' : "réservé n° $id") . "\n";
-echo "   => réservations sur Ylang du 10 au 12 avril : " . compterYlang($client1) . "\n";
+echo " == réservations sur Ylang du 10 - 12 avril : " . compterYlang($client1) . "\n";
