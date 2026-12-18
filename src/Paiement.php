@@ -34,4 +34,35 @@ final class Paiement
         $requete->execute([strtolower(trim($email)), $jour]);
         return (int) $requete->fetchColumn();
     }
+
+    /** remise de fidélité, en %. Pas de remise si une nuit est en haute saison. */
+    public static function remiseFidelite(int $nbSejours, bool $hauteSaison): int
+    {
+        if ($hauteSaison) {
+            return 0;
+        }
+        if ($nbSejours >= 5) {
+            return 8;
+        }
+        if ($nbSejours >= 2) {
+            return 5;
+        }
+        return 0;
+    }
+
+    /**
+     * on garde la remise la plus forte 
+     * En cas d'égalité, la remise de longue durée est gardée.
+     * Retourne ['type' => ..., 'pourcentage' => ...].
+     */
+    public static function choisirRemise(int $pourcentageDuree, int $pourcentageFidelite): array
+    {
+        if ($pourcentageDuree === 0 && $pourcentageFidelite === 0) {
+            return ['type' => 'aucune', 'pourcentage' => 0];
+        }
+        if ($pourcentageDuree >= $pourcentageFidelite) {
+            return ['type' => 'longue durée', 'pourcentage' => $pourcentageDuree];
+        }
+        return ['type' => 'fidélité', 'pourcentage' => $pourcentageFidelite];
+    }
 }
