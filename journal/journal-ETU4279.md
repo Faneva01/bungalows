@@ -18,11 +18,13 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | N° | Date et heure | Niveau | Tâche réalisée | Hash du commit | Jeu d'essai vérifié | Remarque |
 |---|---|---|---|---|---|---|
 | 0 | *(exemple)* 18/12 10h50 | 1 | Contrôle de capacité (R3) | `a1b2c3d` | Vanille 2/5 : refus | Oubli de l'arrondi supérieur, corrigé |
-| 1 |18/12 12h01| 1 |Vérification du format de la date ainsi de sa cohérence|e863fa4|Date d'arrivée 09/12 inférieur à la date du jour: refus, date de depart 12/12 inferieur à la date d'arrivée: refus| oubli de la date du jour comme date d'arrivée|
-| 2 |18/12 12h29|1|Contrôle de la capacité de place| `16bc425` | Tester 2 adultes et 2 enfants pour Ylang: refus| |
-| 3 |18/12 12h40|1|Controle de sejour: un séjour de plus de 30 nuits ou sans adulte est maintenant refusé| `735861e` |Tester 0 adulte: refus; tester un sejour plus de 30j: refus| |
+| 1 | 18/12 12h01 | 1 | Vérification du format de la date ainsi de sa cohérence | `e863fa4` | Date d'arrivée 09/12 inférieur à la date du jour: refus, date de depart 12/12 inferieur à la date d'arrivée: refus | oubli de la date du jour comme date d'arrivée |
+| 2 | 18/12 12h29 | 1 | Contrôle de la capacité de place| `16bc425` | Tester 2 adultes et 2 enfants pour Ylang: refus| |
+| 3 | 18/12 12h40 | 1 | Controle de sejour: un séjour de plus de 30 nuits ou sans adulte est maintenant refusé | `735861e` |Tester 0 adulte: refus; tester un sejour plus de 30j: refus | |
+| 4 | 18/12 13h39 | 2 |Calcul de la saison de chaque nuit| `57421b1` | Séjour du 13/12 au 17/12/2026, jour au 01/12 : nuits du 13 et 14 en BASSE (100 %), nuits du 15 et 16 en HAUTE (150 %) | Haute saison de fin d'année à cheval sur deux années (15/12 au 05/01) : testée en deux morceaux |
+| 5 | *(exemple)* 18/12 10h50 | 1 | Contrôle de capacité (R3) | `a1b2c3d` | Vanille 2/5 : refus | Oubli de l'arrondi supérieur, corrigé |
 
-## Relectures croisées
+## Relectures croisées 
 
 À la fin de chaque niveau, relisez le code de votre binôme et notez ici une remarque.
 

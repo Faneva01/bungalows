@@ -38,4 +38,31 @@ final class Tarif
             default => 100,
         };
     }
+
+    /** R6 : pourcentage week-end d'une nuit : 120 pour le vendredi et le samedi, sinon 100. */
+    public static function pourcentageWeekend(string $nuit): int
+    {
+        $jour = (int) Dates::lire($nuit)->format('N'); // 1 = lundi ... 5 = vendredi, 6 = samedi, 7 = dimanche
+        return ($jour === 5 || $jour === 6) ? 120 : 100;
+    }
+
+    /**
+     * R5 + R6 : prix d'une nuit = base × saison% × week-end% / 10 000,
+     * arrondi à l'ariary le plus proche (0,5 vers le haut), en entiers pour éviter les erreurs de virgule.
+     */
+    public static function prixNuit(int $prixBase, string $nuit): int
+    {
+        $produit = $prixBase * self::pourcentageSaison($nuit) * self::pourcentageWeekend($nuit);
+        return intdiv($produit + 5000, 10000);
+    }
+
+    /** Détail nuit par nuit d'un séjour : [[nuit, prix], ...] (format attendu par la vue). */
+    public static function detailNuits(int $prixBase, string $arrivee, string $depart): array
+    {
+        $detail = [];
+        foreach (Dates::nuits($arrivee, $depart) as $nuit) {
+            $detail[] = [$nuit, self::prixNuit($prixBase, $nuit)];
+        }
+        return $detail;
+    }
 }

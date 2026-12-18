@@ -89,11 +89,13 @@ Flight::route('POST /devis', function () {
         $resultat = ['erreurs' => $erreurs, 'reservable' => false];
         page(['saisie' => $demande, 'resultat' => $resultat]);
     } else {
-        $lignes = [];
-        foreach (Dates::nuits($demande['arrivee'], $demande['depart']) as $nuit) {
-            $lignes[] = [$nuit, Tarif::saison($nuit) . ' (' . Tarif::pourcentageSaison($nuit) . ' %)'];
-        }
-        $resultat = ['lignes' => $lignes, 'reservable' => false];
+        $detail = Tarif::detailNuits((int) $bungalow['prix_base'], $demande['arrivee'], $demande['depart']);
+        $total = array_sum(array_column($detail, 1));
+        $lignes = [
+            ['Nombre de nuits', count($detail) . ' nuit(s)'],
+            ['Total des nuits', $total],
+        ];
+        $resultat = ['lignes' => $lignes, 'detail' => $detail, 'reservable' => false];
         $message = ['type' => 'ok', 'texte' => 'Demande acceptable : le bungalow ' . $bungalow['nom'] . ' est libre.'];
         page(['saisie' => $demande, 'resultat' => $resultat, 'message' => $message]);
     }
