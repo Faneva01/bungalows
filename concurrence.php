@@ -68,3 +68,32 @@ echo "Avec la methode Protégé: ";
 baseNeuve($fichier);
 $client1 = connexion($fichier, 1);
 $client2 = connexion($fichier, 1);
+
+$demande = [
+    'id_bungalow' => 1, 'nom_client' => 'Client Deux', 'email' => 'deux@exemple.mg',
+    'arrivee' => '2027-04-10', 'depart' => '2027-04-12', 'adultes' => 2, 'enfants' => 0,
+];
+
+$devis = ['net' => 240000, 'taxe' => 8000, 'acompte' => 72000];
+
+// Client 1 reservation
+$client1->exec('BEGIN IMMEDIATE');
+echo "   client 1 : BEGIN IMMEDIATE (réservation en cours)\n";
+
+// Le client 2 en même temps
+try {
+    (new Reservation($client2))->reserver($demande, $devis, '2026-12-18');
+    echo "   client 2 : réservé (ne devrait pas arriver)\n";
+} catch (PDOException $e) {
+    echo "   client 2 : REFUSÉ pendant que le client 1 réserve (" . $e->getMessage() . ")\n";
+}
+
+// Le client 1 termine sa réservation
+inserer($client1, 'Client Un');
+$client1->exec('COMMIT');
+echo "   client 1 : COMMIT\n";
+
+// Le client 2 réessaie : le bungalow est maintenant pris
+$id = (new Reservation($client2))->reserver($demande, $devis, '2026-12-18');
+echo "   client 2 réessaie : " . ($id === null ? 'REFUSÉ (bungalow occupé)' : "réservé n° $id") . "\n";
+echo "   => réservations sur Ylang du 10 au 12 avril : " . compterYlang($client1) . "\n";
