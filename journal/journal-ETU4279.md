@@ -31,7 +31,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 
 | Niveau | Hash relu | Remarque faite à l'autre | Suite donnée (hash) |
 |---|---|---|---|
-| 1 |9afc02d|trouverBungalow peut remplacer ma requête SELECT capacite dans la route, ce qui évite de dupliquer le code| |
+| 1 | 9afc02d | trouverBungalow peut remplacer ma requête SELECT capacite dans la route, ce qui évite de dupliquer le code | |
 | 2 | | | |
 | 3 | | | |
 
