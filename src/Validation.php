@@ -29,15 +29,24 @@ final class Validation
     }
 
     /**
-     * Niveau 1, validation de la demande : R1 + R4 (durée, adulte) + R3 (capacité).
+     * Validation de la demande : R1 + R4 (durée, adulte) + R3 (capacité) + R7 (séjour minimal).
      * Retourne la liste de tous les refus (vide = demande valide).
      */
     public static function verifier(array $demande, int $capacite, string $jour): array
     {
+        $erreursDates = Dates::verificationDates($demande['arrivee'], $demande['depart'], $jour); // R1 + 30 nuits
+
+        // R7 suppose des dates valides et un séjour d'au moins une nuit
+        $erreursMinimum = [];
+        if (count($erreursDates) === 0) {
+            $erreursMinimum = Tarif::verificationSejourMinimal($demande['arrivee'], $demande['depart']);
+        }
+
         return array_merge(
-            Dates::verificationDates($demande['arrivee'], $demande['depart'], $jour), // R1 + 30 nuits
-            self::adultes($demande['adultes']),                                       // R4
-            self::capacite($demande['adultes'], $demande['enfants'], $capacite)       // R3
+            $erreursDates,
+            $erreursMinimum,                                                         // R7
+            self::adultes($demande['adultes']),                                      // R4
+            self::capacite($demande['adultes'], $demande['enfants'], $capacite)      // R3
         );
     }
 }
