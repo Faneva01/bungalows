@@ -110,7 +110,7 @@ L'usage d'un assistant IA est **autorisé, à condition de le déclarer** dans v
 | R4 | Un séjour dure **30 nuits au plus**. Il faut **au moins un adulte**. |
 
 ## 2.2 Tarification (niveau 2)
-
+Vérification
 | N° | Exigence |
 |---|---|
 | R5 | **Saison**, selon la date de chaque nuit : <br>• **haute (150 %)** : du 15 juillet au 15 septembre, et du 15 décembre au 5 janvier ; <br>• **moyenne (120 %)** : du 1er mai au 14 juillet, et du 16 septembre au 30 novembre ; <br>• **basse (100 %)** : le reste (6 janvier au 30 avril, 1er au 14 décembre). Bornes incluses. |
@@ -166,10 +166,10 @@ Avant de coder, complétez ce tableau à la main :
 
 | Période 1 | Période 2 | Chevauchement ? |
 |---|---|---|
-| 10 → 14 janvier | 14 → 16 janvier | |
-| 10 → 14 janvier | 13 → 15 janvier | |
-| 10 → 20 janvier | 12 → 13 janvier | |
-| 10 → 12 janvier | 10 → 12 janvier | |
+| 10 → 14 janvier | 14 → 16 janvier | Non|
+| 10 → 14 janvier | 13 → 15 janvier | Oui|
+| 10 → 20 janvier | 12 → 13 janvier | Oui|
+| 10 → 12 janvier | 10 → 12 janvier | Oui|
 
 **Question 1.** Quelle condition unique, avec deux comparaisons, couvre les quatre cas ? Un dessin de deux segments sur une droite aide beaucoup.
 
