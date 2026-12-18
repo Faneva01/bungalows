@@ -55,21 +55,14 @@ function jourDuFormulaire(): string
     return $jour !== '' ? $jour : date('Y-m-d');
 }
 
-Flight::route('GET /', fn () => page());
-
-// À AJOUTER PAR VOUS (voir tp-etudiant.md) :
-//   POST /devis          calcule et affiche le devis, ou les refus
-Flight::route('POST /devis', function () {
-    $demande = demande();
-    $jour = jourDuFormulaire();
+function etudierDemande(array $demande, string $jour): array
+{
     $disponibilite = new Disponibilite(Base::ouvrir());
 
     // 1. Le bungalow doit exister
     $bungalow = $disponibilite->trouverBungalow($demande['id_bungalow']);
     if ($bungalow === null) {
-        $resultat = ['erreurs' => ["Ce bungalow n'existe pas."], 'reservable' => false];
-        page(['saisie' => $demande, 'resultat' => $resultat]);
-        return;
+        return ['erreurs' => ["Ce bungalow n'existe pas."]];
     }
 
     // 2. Validation de la demande (R1, R3, R4)
@@ -86,14 +79,11 @@ Flight::route('POST /devis', function () {
         }
     }
 
-    // 4. S'il y a des refus : on les affiche
     if (count($erreurs) > 0) {
-        $resultat = ['erreurs' => $erreurs, 'reservable' => false];
-        page(['saisie' => $demande, 'resultat' => $resultat]);
-        return;
+        return ['erreurs' => $erreurs];
     }
 
-    // 5. Prix des nuits (R5, R6), puis remises, taxe, acompte (R8 à R12)
+    // 4. Prix des nuits (R5, R6), puis remises, taxe, acompte (R8 à R12)
     $detail = Tarif::detailNuits((int) $bungalow['prix_base'], $demande['arrivee'], $demande['depart']);
 
     $prixNuits = [];
@@ -124,9 +114,8 @@ Flight::route('POST /devis', function () {
         ['Acompte à verser en ligne', $devis['acompte']],
     ];
 
-    $resultat = ['lignes' => $lignes, 'detail' => $detail, 'reservable' => false];
-    page(['saisie' => $demande, 'resultat' => $resultat]);
-});
+    return ['erreurs' => [], 'devis' => $devis, 'detail' => $detail, 'lignes' => $lignes];
+}
 
 //   POST /reserver       enregistre la réservation
 //   POST /annuler/@id    annule une réservation

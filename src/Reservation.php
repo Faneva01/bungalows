@@ -21,7 +21,6 @@ final class Reservation
      */
     public function reserver(array $demande, array $devis, string $jour): ?int
     {
-        // Verrou d'écriture dès le début : un autre client attend que l'on ait fini.
         $this->db->exec('BEGIN IMMEDIATE');
 
         try {
@@ -48,7 +47,7 @@ final class Reservation
                 $demande['enfants'],
                 $devis['net'],
                 $devis['taxe'],
-                $devis['acompte'],   // l'acompte est considéré comme versé
+                $devis['acompte'],   
                 $jour,
             ]);
             $id = (int) $this->db->lastInsertId();
