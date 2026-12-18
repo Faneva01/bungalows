@@ -58,8 +58,5 @@ final class Disponibilite {
         }
         return true;
     }
-
-    
-
 }
 

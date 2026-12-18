@@ -27,4 +27,17 @@ final class Validation
     {
         return $adultes >= 1 ? [] : ['Il faut au moins un adulte.'];
     }
+
+    /**
+     * Niveau 1, validation de la demande : R1 + R4 (durée, adulte) + R3 (capacité).
+     * Retourne la liste de tous les refus (vide = demande valide).
+     */
+    public static function verifier(array $demande, int $capacite, string $jour): array
+    {
+        return array_merge(
+            Dates::verificationDates($demande['arrivee'], $demande['depart'], $jour), // R1 + 30 nuits
+            self::adultes($demande['adultes']),                                       // R4
+            self::capacite($demande['adultes'], $demande['enfants'], $capacite)       // R3
+        );
+    }
 }
