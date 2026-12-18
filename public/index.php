@@ -117,6 +117,22 @@ function etudierDemande(array $demande, string $jour): array
     return ['erreurs' => [], 'devis' => $devis, 'detail' => $detail, 'lignes' => $lignes];
 }
 
+Flight::route('GET /', fn () => page());
+
+// Calcule et affichage du devis, ou les refus
+Flight::route('POST /devis', function () {
+    $demande = demande();
+    $etude = etudierDemande($demande, jourDuFormulaire());
+
+    if (count($etude['erreurs']) > 0) {
+        $resultat = ['erreurs' => $etude['erreurs'], 'reservable' => false];
+    } else {
+        // reservable = true : la page affiche le bouton « Réserver et verser l'acompte »
+        $resultat = ['lignes' => $etude['lignes'], 'detail' => $etude['detail'], 'reservable' => true];
+    }
+    page(['saisie' => $demande, 'resultat' => $resultat]);
+});
+
 //   POST /reserver       enregistre la réservation
 //   POST /annuler/@id    annule une réservation
 
