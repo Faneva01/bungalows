@@ -8,6 +8,8 @@ use Bungalows\Validation;
 require __DIR__ . '/../vendor/autoload.php';
 
 use Bungalows\Base;
+use Bungalows\Dates;
+use Bungalows\Validation;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
@@ -93,6 +95,33 @@ Flight::route('POST /devis', function () {
 
 // À AJOUTER PAR VOUS (voir tp-etudiant.md) :
 //   POST /devis          calcule et affiche le devis, ou les refus
+Flight::route('GET /', fn () => page());
+
+Flight::route('POST /devis', function () {
+    $d = demande();
+
+    //R1: veification des dates
+    $erreurs = Dates::verificationDates($d['arrivee'], $d['depart'], jourDuFormulaire());
+
+    //R4: au moins un adulte
+    $erreurs = array_merge($erreurs, Validation::adultes($d['adultes']));
+
+    //R3: capacité du bungalow
+    $st = Base::ouvrir()->prepare('SELECT capacite FROM bungalow WHERE id = ?');
+    $st->execute([$d['id_bungalow']]);
+    $bungalow = $st->fetch();
+    $erreurs = array_merge($erreurs, Validation::capacite($d['adultes'], $d['enfants'], (int) $bungalow['capacite']));
+
+    page([
+        'saisie'   => $d,
+        'resultat' => [
+            'erreurs'    => $erreurs,
+            'lignes'     => [],
+            'detail'     => [],
+            'reservable' => empty($erreurs),
+        ],
+    ]);
+});
 //   POST /reserver       enregistre la réservation
 //   POST /annuler/@id    annule une réservation
 
