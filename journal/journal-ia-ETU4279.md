@@ -19,17 +19,14 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 | N° | Heure | Outil et modèle | Demande (résumé en une phrase) | Réponse : gardée, modifiée ou rejetée | Vos modifications | Vérification faite (jeu d'essai, relecture) | Hash du commit |
 |---|---|---|---|---|---|---|---|
 | 0 | *(exemple)* 11h10 | Assistant X, modèle Y | Condition de chevauchement de deux périodes | Modifiée | `<=` remplacé par `<` après le tableau à la main | Tableau de l'énoncé : 4 cas sur 4 | `a1b2c3d` |
-| 1 | à compléter | Claude (Anthropic), Claude Sonnet 5.5 | Comment vérifier les dates d'une demande (R1) | Modifiée | Méthode nommée `verificationDates` dans `Dates.php`, mise en forme reprise | Dates impossibles, arrivée dans le passé, départ avant l'arrivée, essayés dans le navigateur | à compléter |
-| 2 | à compléter | Claude (Anthropic), Claude Sonnet 5.5 | Erreur 500 sur `POST /devis` | Gardée | `use Bungalows\Dates;` ajouté dans `index.php` | Nouveau test dans le navigateur : la page s'affiche | à compléter |
-| 3 | à compléter | Claude (Anthropic), Claude Sonnet 5.5 | Page blanche après « Calculer le devis » | Gardée | Route `POST /devis` en double supprimée | Nouveau test dans le navigateur | à compléter |
-| 4 | à compléter | Claude (Anthropic), Claude Sonnet 5.5 | Calcul de la capacité d'un bungalow (R3) | Gardée | Aucune (à confirmer) | Test navigateur : 2 adultes et 1 enfant refusés pour Ylang (2 places) | à compléter |
-| 5 | à compléter | Claude (Anthropic), Claude Sonnet 5.5 | Séjour de 30 nuits au plus et au moins un adulte (R4) | Gardée | Aucune (à confirmer) | Cas de 30 et 31 nuits, 0 adulte | à compléter |
-| 6 | à compléter | Claude (Anthropic), Claude Sonnet 5.5 | Relecture de la classe `Disponibilite` du binôme (R2) | Gardée | Aucune | Relecture des bornes `<` et `>` | à compléter |
-| 7 | à compléter | Claude (Anthropic), Claude Sonnet 5.5 | Fusion de mes règles avec la route `POST /devis` du binôme | Gardée | Méthode `Validation::verifier()` ajoutée, une seule route | Test navigateur des refus et de l'acceptation | à compléter |
-| 8 | à compléter | Claude (Anthropic), Claude Sonnet 5.5 | Saison de chaque nuit (R5) | Gardée | Aucune (à confirmer) | Bornes de chaque saison, haute saison de fin d'année | à compléter |
-| 9 | à compléter | Claude (Anthropic), Claude Sonnet 5.5 | Majoration du week-end et prix d'une nuit (R6) | Gardée | Aucune (à confirmer) | Ylang du 17 au 21/12/2026 : total de 792 000 Ar | à compléter |
-| 10 | à compléter | Claude (Anthropic), Claude Sonnet 5.5 | Séjour minimal de 5, 3 ou 1 nuit (R7) | Gardée | Aucune (à confirmer) | Séjours autour du 24 décembre, en haute et en basse saison | à compléter |
-| 11 | à compléter | Claude (Anthropic), Claude Sonnet 5.5 | Rédaction de `NOTES.md` et de ce journal | Modifiée | À compléter : colonnes de vérification et table d'annulation | Relecture de chaque ligne | à compléter |
+| 1 | 12h01 | Claude (Anthropic), Claude Sonnet 5.5 | Comment vérifier les dates d'une demande (R1) | Modifiée | Méthode nommée `verificationDates` dans `Dates.php`, mise en forme reprise | Dates impossibles, arrivée dans le passé, départ avant l'arrivée, essayés dans le navigateur | `e863fa4` |
+| 2 | 12h01 | Claude (Anthropic), Claude Sonnet 5.5 | Erreur 500 sur `POST /devis` | Gardée | `use Bungalows\Dates;` ajouté dans `index.php` | Nouveau test dans le navigateur : la page s'affiche | `e863fa4` |
+| 3 | 12h01 | Claude (Anthropic), Claude Sonnet 5.5 | Page blanche après « Calculer le devis » | Gardée | Route `POST /devis` en double supprimée | Nouveau test dans le navigateur | `e863fa4` |
+| 4 | 12h29 | Claude (Anthropic), Claude Sonnet 5.5 | Calcul de la capacité d'un bungalow (R3) | Gardée | Aucune (à confirmer) | Test navigateur : 2 adultes et 1 enfant refusés pour Ylang (2 places) | `16bc425` |
+| 5 | 12h40 | Claude (Anthropic), Claude Sonnet 5.5 | Séjour de 30 nuits au plus et au moins un adulte (R4) | Gardée | Aucune (à confirmer) | Cas de 30 et 31 nuits, 0 adulte | `735861e` |
+| 6 | 13h39 | Claude (Anthropic), Claude Sonnet 5.5 | Saison de chaque nuit (R5) | Gardée | Aucune (à confirmer) | Bornes de chaque saison, haute saison de fin d'année | `57421b1` |
+| 7 | 14h01 | Claude (Anthropic), Claude Sonnet 5.5 | Majoration du week-end et prix d'une nuit (R6) | Gardée | Aucune (à confirmer) | Ylang du 17 au 21/12/2026 : total de 792 000 Ar | `d36d62b` |
+| 8 | 14h25 | Claude (Anthropic), Claude Sonnet 5.5 | Séjour minimal de 5, 3 ou 1 nuit (R7) | Gardée | Aucune (à confirmer) | Séjours autour du 24 décembre, en haute et en basse saison | `a1b2c3d` |
 
 ## Bilan personnel (trois à cinq lignes)
 
