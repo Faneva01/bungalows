@@ -56,20 +56,14 @@ function jourDuFormulaire(): string
     return $jour !== '' ? $jour : date('Y-m-d');
 }
 
-Flight::route('GET /', fn () => page());
-
-// POST /devis : calcule et affiche le devis, ou les refus
-Flight::route('POST /devis', function () {
-    $demande = demande();
-    $jour = jourDuFormulaire();
+function etudierDemande(array $demande, string $jour): array
+{
     $disponibilite = new Disponibilite(Base::ouvrir());
 
     // 1. Le bungalow doit exister
     $bungalow = $disponibilite->trouverBungalow($demande['id_bungalow']);
     if ($bungalow === null) {
-        $resultat = ['erreurs' => ["Ce bungalow n'existe pas."], 'reservable' => false];
-        page(['saisie' => $demande, 'resultat' => $resultat]);
-        return;
+        return ['erreurs' => ["Ce bungalow n'existe pas."]];
     }
 
     // 2. Validation de la demande (R1, R3, R4 et séjour minimal R7)
@@ -91,17 +85,11 @@ Flight::route('POST /devis', function () {
         }
     }
 
-    // 4. S'il y a des refus : on les affiche
     if (count($erreurs) > 0) {
-        $resultat = ['erreurs' => $erreurs, 'reservable' => false];
-        page(['saisie' => $demande, 'resultat' => $resultat]);
-        return;
+        return ['erreurs' => $erreurs];
     }
 
-    // 5. Prix des nuits, puis remises, taxe, acompte
-    $prixNuits = Tarif::prixNuits((int) $bungalow['prix_base'], $demande['arrivee'], $demande['depart']);
-    $hauteSaison = Tarif::hauteSaison($demande['arrivee'], $demande['depart']);
-    // 5. Prix des nuits (R5, R6), puis remises, taxe, acompte (R8 à R12)
+    // 4. Prix des nuits (R5, R6), puis remises, taxe, acompte (R8 à R12)
     $detail = Tarif::detailNuits((int) $bungalow['prix_base'], $demande['arrivee'], $demande['depart']);
 
     $prixNuits = [];
@@ -132,17 +120,52 @@ Flight::route('POST /devis', function () {
         ['Acompte à verser en ligne', $devis['acompte']],
     ];
 
-    $resultat = ['lignes' => $lignes, 'detail' => $detail, 'reservable' => false];
+    return ['erreurs' => [], 'devis' => $devis, 'detail' => $detail, 'lignes' => $lignes];
+}
+
+Flight::route('GET /', fn () => page());
+
+// Calcule et affichage du devis, ou les refus
+Flight::route('POST /devis', function () {
+    $demande = demande();
+    $etude = etudierDemande($demande, jourDuFormulaire());
+
+    if (count($etude['erreurs']) > 0) {
+        $resultat = ['erreurs' => $etude['erreurs'], 'reservable' => false];
+    } else {
+        // reservable = true : la page affiche le bouton « Réserver et verser l'acompte »
+        $resultat = ['lignes' => $etude['lignes'], 'detail' => $etude['detail'], 'reservable' => true];
+    }
     page(['saisie' => $demande, 'resultat' => $resultat]);
 });
 
-// POST /annuler/@id : annule une réservation (R13), à la date du jour du formulaire
-Flight::route('POST /annuler/@id', function ($id) {
-    $resultat = Annulation::annuler(Base::ouvrir(), (int) $id, jourDuFormulaire());
-    page(['message' => ['type' => $resultat['ok'] ? 'ok' : 'erreur', 'texte' => $resultat['texte']]]);
+// POST /reserver 
+Flight::route('POST /reserver', function () {
+    $demande = demande();
+    $jour = jourDuFormulaire();
+    $etude = etudierDemande($demande, $jour);
+
+    if ($demande['nom_client'] === '' || $demande['email'] === '') {
+        $etude['erreurs'][] = "Le nom et l'email du client sont obligatoires pour réserver.";
+    }
+    if (count($etude['erreurs']) > 0) {
+        $resultat = ['erreurs' => $etude['erreurs'], 'reservable' => false];
+        page(['saisie' => $demande, 'resultat' => $resultat]);
+        return;
+    }
+
+    $reservation = new Reservation(Base::ouvrir());
+    $id = $reservation->reserver($demande, $etude['devis'], $jour);
+
+    if ($id === null) {
+        $message = ['type' => 'erreur', 'texte' => "Réservation refusée : le bungalow vient d'être réservé par un autre client."];
+    } else {
+        $message = ['type' => 'ok', 'texte' => "Réservation n° $id enregistrée. Acompte versé : "
+            . number_format($etude['devis']['acompte'], 0, ',', ' ') . ' Ar.'];
+    }
+    page(['message' => $message]);
 });
 
-// À AJOUTER (voir tp-etudiant.md) :
-//   POST /reserver       enregistre la réservation
+//   POST /annuler/@id    annule une réservation
 
 Flight::start();
