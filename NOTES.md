@@ -22,6 +22,9 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 - `Annulation` (A) : règles d'annulation. `seuils()` donne les seuils de jours selon la saison de la nuit d'arrivée (R14), `pourcentage()`, `penalite()`, `remboursement()` et `resteDu()` appliquent R13, `calculer()` les enchaîne et `annuler()` enregistre l'annulation (suppression logique, statut `ANNULEE`).
 - `Disponibilite` (B) : lit le bungalow et teste le chevauchement avec les réservations `CONFIRMEE` et les fermetures (R2).
 - `Paiement` (B) : remises de durée et de fidélité (R8 à R10), taxe de séjour (R11), acompte (R12) et `devis()` qui assemble le tout.
+- `Reservation` (B) : vérifie la disponibilité et enregistre la réservation dans une même transaction `BEGIN IMMEDIATE`, avec `ROLLBACK` en cas d'erreur (R15).
+- `concurrence.php` (B) : deux connexions sur la même base ; montre la double réservation sans verrou, puis le refus avec `Reservation::reserver()`.
+- Bonus (B) : `Disponibilite::prochaineArriveeLibre()` et la route `POST /prochaine-date` (bonus A) ; `bonus-declencheur.sql` (bonus B).
 - `public/index.php` : la route `POST /devis` enchaîne les étapes (bungalow, validation, disponibilité, prix, remises) et affiche les refus ou le détail des prix. La route `POST /annuler/@id` appelle `Annulation::annuler()` à la date du jour du formulaire. La route `POST /reserver` (R9, R15) est celle de B.
  
 ## Cas limites repérés (au moins 5)
@@ -52,6 +55,10 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 | 22 | R13 | Réservation inconnue ou déjà annulée | Refus avec un message clair, la ligne n'est pas modifiée une deuxième fois (`WHERE statut = 'CONFIRMEE'`) | Annuler deux fois la même réservation : le second essai est refusé |
 | 23 | R14 | Seule la nuit d'arrivée compte pour la saison | Arrivée le 14 juillet (moyenne) : seuils 14, 7, 2. Arrivée le 15 juillet (haute) : seuils 28, 14, 4, même si le séjour sort ensuite de la haute saison | Annulation 13 jours avant : 30 % pour le 14/07/2027, 70 % pour le 15/07/2027 |
 | 24 | R14 | Haute saison de fin d'année (15 déc. au 5 janv.) pour l'arrivée | Arrivée le 5 janvier : seuils doublés. Arrivée le 6 janvier : seuils normaux | Calcul sur les arrivées du 14 et 15 décembre, du 5 et 6 janvier |
+| 25 | R10 | Remise de durée et de fidélité au même pourcentage | La remise de longue durée est gardée (`>=`) | Exemple C : 10 % de durée gardés, 8 % de fidélité écartés |
+| 26 | R12 | Arrivée dans moins de 7 jours | Acompte = net entier | Exemple G : acompte 2 340 000 Ar |
+| 27 | R9 | Courriel en majuscules ou avec des espaces | `LOWER(TRIM(email))` en SQL : même client | `  RAKOTO@exemple.mg ` : 2 séjours, remise 5 % |
+| 28 | R15 | Réserver deux fois le même séjour | La 2e demande est refusée : vérification et insertion dans la même transaction | Test navigateur et `concurrence.php` |
  
 
 ## Table de décision de l'annulation
@@ -78,6 +85,8 @@ Exemple de haute saison (Vanille du 10 au 15/08/2027, net 1 458 000, versé 438 
 5. La saison qui compte est celle de la nuit d'arrivée (R14). Le 14 juillet est de saison moyenne : le seuil du palier à 30 % est 7 jours, et 13 jours donne 30 %. Le 15 juillet est de haute saison : les seuils sont doublés, 13 jours est sous le seuil de 14 jours, donc le palier est à 70 %.
 6. Un `DELETE` effacerait la trace de l'annulation. Informations perdues : la pénalité retenue et le remboursement (la gérante ne saurait plus ce qu'elle a encaissé ou rendu), et la date d'annulation (impossible de justifier le calcul au client). On perdrait aussi l'historique du client (nom, courriel, séjour demandé).
 7. Séquence : le client 1 vérifie que le bungalow est libre (oui) ; le client 2 vérifie aussi (oui, car le client 1 n'a pas encore écrit) ; le client 1 insère sa réservation ; le client 2 insère la sienne : double réservation. `BEGIN IMMEDIATE` prend le verrou d'écriture dès le début de la transaction : le client 2 doit attendre (ou échoue avec « base occupée ») tant que le client 1 n'a pas fait `COMMIT`. Quand il passe, sa vérification voit la réservation du client 1 et refuse.
+
+**Question bonus.** Non, les deux se complètent. Le déclencheur protège la base contre tout `INSERT`, même écrit à la main. `BEGIN IMMEDIATE` garde la vérification et l'insertion ensemble : l'application refuse proprement (« bungalow occupé ») au lieu d'afficher une erreur SQL.
 
 ## Bogue le plus instructif
 

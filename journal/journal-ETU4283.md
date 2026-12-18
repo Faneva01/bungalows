@@ -39,6 +39,12 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 20 | 18/12 15h35 | 3 | Script `concurrence.php` | `f3b7776` |  | |
 | 21 | 18/12 15h39 | 3 | Simulation client 1 et client 2 | `106614c` | Sans verrou : 2 réservations ; avec : 1 | |
 | 22 | 18/12 15h41 | 3 | Correction du texte de sortie | `0668a21` |  | |
+| 23 | 18/12 16h08 | 3 | Intégration du niveau 3 | `4d70f71` | Annulations et réservation : OK | Bloc en double, `use` et route `/annuler` |
+| 24 | 18/12 16h16 | Bonus | Bonus A : prochaine arrivée libre | `9a9c43d` | | |
+| 25 | 18/12 16h18 | Bonus | Route `POST /prochaine-date` | `fddf56a` | | |
+| 26 | 18/12 16h22 | Bonus | Formulaire de recherche dans la page | `b4358c1` | Vanille 3 nuits dès 27/02 : 08/03 | |
+| 27 | 18/12 16h26 | Bonus | Bonus B : déclencheur anti-chevauchement | `11d33e9` | | |
+| 28 | 18/12 16h37 | Bonus | INSERT de démonstration du déclencheur | `f7c3d39` | 1er INSERT : accepté | 2e INSERT à ajouter |
 
 ## Relectures croisées
 
@@ -48,7 +54,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 |---|---|---|---|
 | 1 | `e39f6b1` | Date invalide : afficher seulement ce refus (règle 2.4) | `37bd375` |
 | 2 | `54e0458` | R7 à contrôler avec R2, pas avec la validation | `37bd375` |
-| 3 | | | |
+| 3 | `44a1db0` | Route `POST /annuler/@id` absente après la fusion | `4d70f71` |
 
 ## Étiquettes de fin de niveau posées par moi
 
