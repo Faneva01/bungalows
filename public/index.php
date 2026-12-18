@@ -4,6 +4,7 @@ declare(strict_types=1);
 // Lancer : php -S localhost:8000 -t public   (depuis le dossier du projet)
 require __DIR__ . '/../vendor/autoload.php';
 
+use Bungalows\Annulation;
 use Bungalows\Base;
 use Bungalows\Dates;
 use Bungalows\Disponibilite;
@@ -65,6 +66,11 @@ function etudierDemande(array $demande, string $jour): array
         return ['erreurs' => ["Ce bungalow n'existe pas."]];
     }
 
+    // 2. Validation de la demande (R1, R3, R4 et séjour minimal R7)
+    $erreurs = Validation::verifier($demande, (int) $bungalow['capacite'], $jour);
+
+    // 3. Disponibilité (R2) : seulement si la demande est valide
+    if (count($erreurs) === 0) {
     // 2. Validation de la demande (R1, R3, R4)
     $erreurs = Validation::verifier($demande, (int) $bungalow['capacite'], $jour);
 
