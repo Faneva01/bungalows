@@ -9,6 +9,7 @@ use Bungalows\Base;
 use Bungalows\Dates;
 use Bungalows\Disponibilite;
 use Bungalows\Paiement;
+use Bungalows\Reservation;
 use Bungalows\Tarif;
 use Bungalows\Validation;
 
@@ -66,11 +67,6 @@ function etudierDemande(array $demande, string $jour): array
         return ['erreurs' => ["Ce bungalow n'existe pas."]];
     }
 
-    // 2. Validation de la demande (R1, R3, R4 et séjour minimal R7)
-    $erreurs = Validation::verifier($demande, (int) $bungalow['capacite'], $jour);
-
-    // 3. Disponibilité (R2) : seulement si la demande est valide
-    if (count($erreurs) === 0) {
     // 2. Validation de la demande (R1, R3, R4)
     $erreurs = Validation::verifier($demande, (int) $bungalow['capacite'], $jour);
 
@@ -166,6 +162,15 @@ Flight::route('POST /reserver', function () {
     page(['message' => $message]);
 });
 
-//   POST /annuler/@id    annule une réservation
+// POST /annuler/@id : annulation à la date du jour du formulaire (R13, R14)
+Flight::route('POST /annuler/@id', function (string $id) {
+    $annulation = Annulation::annuler(Base::ouvrir(), (int) $id, jourDuFormulaire());
+
+    $type = 'erreur';
+    if ($annulation['ok']) {
+        $type = 'ok';
+    }
+    page(['message' => ['type' => $type, 'texte' => $annulation['texte']]]);
+});
 
 Flight::start();
