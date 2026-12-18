@@ -1,13 +1,13 @@
 <?php
 declare(strict_types=1);
 
-use Bungalows\Disponibilite;
-
 // Lancer : php -S localhost:8000 -t public   (depuis le dossier du projet)
 require __DIR__ . '/../vendor/autoload.php';
 
 use Bungalows\Base;
 use Bungalows\Dates;
+use Bungalows\Disponibilite;
+use Bungalows\Tarif;
 use Bungalows\Validation;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
@@ -71,6 +71,7 @@ Flight::route('POST /devis', function () {
         return;
     }
 
+    
     // 2. Validation de la demande (R1, R3, R4)
     $erreurs = Validation::verifier($demande, (int) $bungalow['capacite'], $jour);
 
@@ -88,7 +89,11 @@ Flight::route('POST /devis', function () {
         $resultat = ['erreurs' => $erreurs, 'reservable' => false];
         page(['saisie' => $demande, 'resultat' => $resultat]);
     } else {
-        $resultat = ['lignes' => [['Résultat', 'Demande acceptable']], 'reservable' => false];
+        $lignes = [];
+        foreach (Dates::nuits($demande['arrivee'], $demande['depart']) as $nuit) {
+            $lignes[] = [$nuit, Tarif::saison($nuit) . ' (' . Tarif::pourcentageSaison($nuit) . ' %)'];
+        }
+        $resultat = ['lignes' => $lignes, 'reservable' => false];
         $message = ['type' => 'ok', 'texte' => 'Demande acceptable : le bungalow ' . $bungalow['nom'] . ' est libre.'];
         page(['saisie' => $demande, 'resultat' => $resultat, 'message' => $message]);
     }
