@@ -44,4 +44,27 @@ final class Dates
         }
         return $liste;
     }
+
+
+    public static function verificationDates(string $arrivee, string $depart, string $jour): array{
+        $erreurs = [];
+        $arriveeOk = self::lire($arrivee) !== null;
+        $departOk  = self::lire($depart) !== null;
+
+        if(!$arriveeOk){
+            $erreurs[] = "La date d'arrivée n'est pas une vraie date (format AAAA-MM-JJ attendu).";
+        } 
+        if(!$departOk){
+            $erreurs[] = "La date de départ n'est pas une vraie date (format AAAA-MM-JJ attendu).";
+        }  
+        if(!$arriveeOk || !$departOk){
+            return $erreurs;
+        }
+
+        if (self::lire($jour) !== null && self::ecartJours($jour, $arrivee) < 0)
+            $erreurs[] = "La date d'arrivée est dans le passé.";
+        if (self::ecartJours($arrivee, $depart) < 1)
+            $erreurs[] = "Le départ doit être strictement après l'arrivée.";
+        return $erreurs;
+    }
 }
