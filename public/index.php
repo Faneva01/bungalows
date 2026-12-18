@@ -1,6 +1,9 @@
 <?php
 declare(strict_types=1);
 
+use Bungalows\Disponibilite;
+use Bungalows\Validation;
+
 // Lancer : php -S localhost:8000 -t public   (depuis le dossier du projet)
 require __DIR__ . '/../vendor/autoload.php';
 
@@ -51,6 +54,42 @@ function jourDuFormulaire(): string
 }
 
 Flight::route('GET /', fn () => page());
+
+Flight::route('POST /devis', function () {
+    $demande = demande();
+    $jour = jourDuFormulaire();
+    $disponibilite = new Disponibilite(Base::ouvrir());
+
+    // 1 Le bungalow doit exister
+    $bungalow = $disponibilite->trouverBungalow($demande['id_bungalow']);
+    if ($bungalow === null) {
+        $resultat = ['erreurs' => ["Ce bungalow n'existe pas."], 'reservable' => false];
+        page(['saisie' => $demande, 'resultat' => $resultat]);
+        return;
+    }
+
+    // 2 Validation de la demande
+    $erreurs = Validation::verifier($demande, (int) $bungalow['capacite'], $jour);
+
+    // 3. Disponibilité :seulement si la demande est valide
+    if (count($erreurs) === 0) {
+        $libre = $disponibilite->estDisponible($demande['id_bungalow'], $demande['arrivee'], $demande['depart']);
+        if ($libre === false) {
+            $erreurs[] = "Le bungalow " . $bungalow['nom'] . " n'est pas disponible du "
+                . $demande['arrivee'] . " au " . $demande['depart'] . " (déjà réservé ou fermé).";
+        }
+    }
+    // 4. Affichage : les refus, ou demande acceptable
+    if (count($erreurs) > 0) {
+        $resultat = ['erreurs' => $erreurs, 'reservable' => false];
+        page(['saisie' => $demande, 'resultat' => $resultat]);
+    } else {
+        $resultat = ['lignes' => [['Résultat', 'Demande acceptable']], 'reservable' => false];
+        $message = ['type' => 'ok', 'texte' => 'Demande acceptable : le bungalow ' . $bungalow['nom'] . ' est libre.'];
+        page(['saisie' => $demande, 'resultat' => $resultat, 'message' => $message]);
+    }
+});
+
 
 // À AJOUTER PAR VOUS (voir tp-etudiant.md) :
 //   POST /devis          calcule et affiche le devis, ou les refus
