@@ -26,15 +26,22 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 | 5 | 12h40 | Claude (Anthropic), Claude Sonnet 5.5 | Séjour de 30 nuits au plus et au moins un adulte (R4) | Gardée | Aucune (à confirmer) | Cas de 30 et 31 nuits, 0 adulte | `735861e` |
 | 6 | 13h39 | Claude (Anthropic), Claude Sonnet 5.5 | Saison de chaque nuit (R5) | Gardée | Aucune (à confirmer) | Bornes de chaque saison, haute saison de fin d'année | `57421b1` |
 | 7 | 14h01 | Claude (Anthropic), Claude Sonnet 5.5 | Majoration du week-end et prix d'une nuit (R6) | Gardée | Aucune (à confirmer) | Ylang du 17 au 21/12/2026 : total de 792 000 Ar | `d36d62b` |
-| 8 | 14h25 | Claude (Anthropic), Claude Sonnet 5.5 | Séjour minimal de 5, 3 ou 1 nuit (R7) | Gardée | Aucune (à confirmer) | Séjours autour du 24 décembre, en haute et en basse saison | `a1b2c3d` |
+| 8 | 14h25 | Claude (Anthropic), Claude Sonnet 5.5 | Séjour minimal de 5, 3 ou 1 nuit (R7) | Gardée | Aucune (à confirmer) | Séjours autour du 24 décembre, en haute et en basse saison | `54e0458` |
+| 9 | 15h00 | Claude (Anthropic), Claude Sonnet 5.5 | Pénalité d'annulation, remboursement et reste dû (R13) | Gardée | Aucune (à confirmer) | Faneva (Ylang du 10 au 13/03/2027, net 384 000, versé 116 000) annulée le 24/02 : pénalité 0, le 03/03 : 115 200, le 05/03 : 268 800 | `801eecf` |
+| 10 | 15h05 | Claude (Anthropic), Claude Sonnet 5.5 | Relecture de la classe `Paiement` du binôme (R8 à R12) | Gardée | Aucune : remarques notées dans la relecture croisée du niveau 2 | Acomptes et taxes des exemples A, B, D, D2, F et H recalculés à la main | `801eecf` |
+| 11 | 15h08 | Claude (Anthropic), Claude Sonnet 5.5 | Erreur 500 sur `POST /devis` après la fusion des deux parties | Gardée | `use Bungalows\Paiement;` ajouté, appel de `Tarif::sejourMinimal()` avec `array_merge` supprimé, méthodes `prixNuits()` et `hauteSaison()` ajoutées dans `Tarif.php` | Devis de Faneva dans le navigateur : net 384 000, taxe 12 000, acompte 116 000 Ar |`801eecf` |
 
 ## Bilan personnel (trois à cinq lignes)
 
 1. Un cas où l'IA s'est trompée, et comment vous l'avez repéré : à compléter avec un cas que vous avez vraiment rencontré.
+
 2. Une chose comprise grâce à elle : à compléter avec vos mots (par exemple : comparer des dates au format AAAA-MM-JJ, ou arrondir sans nombre à virgule).
-3. Une règle (R1 à R15) que vous savez maintenant expliquer sans elle : à compléter (par exemple R1 ou R3).
+J'ai compris comment comparer des dates AAAA-MM-JJ, arrondir sans nombre à virgule avec intdiv, et que les bornes (nuit d'arrivée incluse, départ exclu) changent le résultat, par exemple pour la haute saison en R5 et R14.
+
+3. Une règle (R1 à R15) que vous savez maintenant expliquer sans elle : à compléter (par exemple R1 ou R3)
+R1, R3, R4, R5, R7
 
 ## Déclaration
 
-- [ ] Ce journal est complet : tous les usages de l'IA qui ont influencé mon travail y figurent.
-- [ ] Je peux expliquer l'ensemble du code livré.
+- [Oui] Ce journal est complet : tous les usages de l'IA qui ont influencé mon travail y figurent.
+- [Pas entièrement, il y en a que ceux je ne métrise pas tout à fait] Je peux expliquer l'ensemble du code livré.

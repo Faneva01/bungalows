@@ -3,7 +3,9 @@ declare(strict_types=1);
 
 namespace Bungalows;
 
-/** Règles d'annulation (niveau 3, R13). */
+use PDO;
+
+/** Règles d'annulation (niveau 3, R13 et R14). */
 final class Annulation
 {
     /**
@@ -14,6 +16,25 @@ final class Annulation
      *  - en dessous : 100 %.
      */
     public const SEUILS = [14, 7, 2];
+
+    /**
+     * R14 : la saison qui compte est celle de la NUIT D'ARRIVÉE, pas celle du reste du séjour.
+     * Retourne true si cette nuit est de haute saison (coefficient 150).
+     */
+    public static function arriveeHauteSaison(string $arrivee): bool
+    {
+        return Tarif::saison($arrivee) === Tarif::HAUTE;
+    }
+
+    /**
+     * R14 : seuils de jours applicables à une réservation.
+     * Hors haute saison : [14, 7, 2]. Si la nuit d'arrivée est de haute saison, ils sont doublés : [28, 14, 4].
+     */
+    public static function seuils(string $arrivee): array
+    {
+        $facteur = self::arriveeHauteSaison($arrivee) ? 2 : 1;
+        return array_map(fn (int $seuil): int => $seuil * $facteur, self::SEUILS);
+    }
 
     /** R13 : nombre de jours entre la date d'annulation et l'arrivée (négatif si l'arrivée est dépassée). */
     public static function joursAvant(string $dateAnnulation, string $arrivee): int
@@ -59,13 +80,13 @@ final class Annulation
     }
 
     /**
-     * R13 : calcul complet d'une annulation (sans accès à la base).
+     * R13 + R14 : calcul complet d'une annulation (sans accès à la base).
      * Retourne : jours, pourcentage, penalite, remboursement, reste_du.
      */
     public static function calculer(string $arrivee, int $net, int $verse, string $dateAnnulation): array
     {
         $jours = self::joursAvant($dateAnnulation, $arrivee);
-        $pourcentage = self::pourcentage($jours);
+        $pourcentage = self::pourcentage($jours, self::seuils($arrivee)); // R14 : seuils selon la saison d'arrivée
         $penalite = self::penalite($net, $pourcentage);
 
         return [
@@ -75,5 +96,48 @@ final class Annulation
             'remboursement' => self::remboursement($verse, $penalite),
             'reste_du' => self::resteDu($verse, $penalite),
         ];
+    }
+
+    /**
+     * Annule une réservation (suppression logique) à la date du jour du formulaire.
+     * Refus : date invalide, réservation inconnue, déjà annulée, séjour terminé (date >= départ).
+     * Retourne ['ok' => bool, 'texte' => message affiché dans la page].
+     */
+    public static function annuler(PDO $db, int $id, string $dateAnnulation): array
+    {
+        if (Dates::lire($dateAnnulation) === null) {
+            return ['ok' => false, 'texte' => "La date d'annulation n'est pas une vraie date."];
+        }
+
+        $requete = $db->prepare('SELECT * FROM reservation WHERE id = ?');
+        $requete->execute([$id]);
+        $reservation = $requete->fetch();
+
+        if ($reservation === false) {
+            return ['ok' => false, 'texte' => "Réservation inconnue."];
+        }
+        if ($reservation['statut'] === 'ANNULEE') {
+            return ['ok' => false, 'texte' => "La réservation n° $id est déjà annulée."];
+        }
+        if ($dateAnnulation >= $reservation['depart']) {
+            return ['ok' => false, 'texte' => "La réservation n° $id ne peut plus être annulée : le séjour est terminé."];
+        }
+
+        $calcul = self::calculer($reservation['arrivee'], (int) $reservation['net'], (int) $reservation['verse'], $dateAnnulation);
+
+        $maj = $db->prepare(
+            "UPDATE reservation
+             SET statut = 'ANNULEE', penalite = ?, remboursement = ?, annulee_le = ?
+             WHERE id = ? AND statut = 'CONFIRMEE'"
+        );
+        $maj->execute([$calcul['penalite'], $calcul['remboursement'], $dateAnnulation, $id]);
+
+        $ar = fn (int $montant): string => number_format($montant, 0, ',', ' ') . ' Ar';
+        $texte = "Réservation n° $id annulée ({$calcul['jours']} jour(s) avant l'arrivée) : pénalité "
+            . $calcul['pourcentage'] . ' % = ' . $ar($calcul['penalite'])
+            . ', remboursement ' . $ar($calcul['remboursement'])
+            . ', reste dû ' . $ar($calcul['reste_du']) . '.';
+
+        return ['ok' => true, 'texte' => $texte];
     }
 }
