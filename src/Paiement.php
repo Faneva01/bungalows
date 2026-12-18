@@ -65,4 +65,60 @@ final class Paiement
         }
         return ['type' => 'fidélité', 'pourcentage' => $pourcentageFidelite];
     }
+
+
+    /** Montant de la remise, arrondi à l'ariary */
+    public static function montantRemise(int $sousTotal, int $pourcentage): int
+    {
+        return intdiv($sousTotal * $pourcentage + 50, 100);
+    }
+
+    /**2 000 Ar par adulte et par nuit, sur les 7 premières nuits*/
+    public static function taxe(int $adultes, int $nbNuits): int
+    {
+        $nuitsTaxees = min($nbNuits, 7);
+        return 2000 * $adultes * $nuitsTaxees;
+    }
+
+    public static function acompte(int $net, string $arrivee, string $jour): int
+    {
+        if (Dates::ecartJours($jour, $arrivee) < 7) {
+            return $net;
+        }
+        // 30 % du net en « centièmes d'ariary », puis arrondi au millier supérieur
+        $milliers = intdiv($net * 30 + 99999, 100000);
+        $acompte = $milliers * 1000;
+        return min($acompte, $net);
+    }
+
+    public static function devis(PDO $db, array $demande, array $prixNuits, bool $hauteSaison, string $jour): array
+    {
+        $nbNuits = count($prixNuits);
+        $sousTotal = array_sum($prixNuits);
+
+        $nbSejours = self::sejoursTermines($db, $demande['email'], $jour);
+        $remise = self::choisirRemise(
+            self::remiseDuree($nbNuits),
+            self::remiseFidelite($nbSejours, $hauteSaison)
+        );
+        $montantRemise = self::montantRemise($sousTotal, $remise['pourcentage']);
+
+        $net = $sousTotal - $montantRemise;
+        $taxe = self::taxe($demande['adultes'], $nbNuits);
+        $total = $net + $taxe;
+        $acompte = self::acompte($net, $demande['arrivee'], $jour);
+
+        return [
+            'nuits' => $nbNuits,
+            'sous_total' => $sousTotal,
+            'remise_type' => $remise['type'],
+            'remise_pourcentage' => $remise['pourcentage'],
+            'remise' => $montantRemise,
+            'net' => $net,
+            'taxe' => $taxe,
+            'total' => $total,
+            'acompte' => $acompte,
+        ];
+    }
+
 }
