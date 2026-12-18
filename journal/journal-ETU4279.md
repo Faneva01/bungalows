@@ -18,17 +18,20 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | N° | Date et heure | Niveau | Tâche réalisée | Hash du commit | Jeu d'essai vérifié | Remarque |
 |---|---|---|---|---|---|---|
 | 0 | *(exemple)* 18/12 10h50 | 1 | Contrôle de capacité (R3) | `a1b2c3d` | Vanille 2/5 : refus | Oubli de l'arrondi supérieur, corrigé |
-| 1 |18/12 12h01| 1 |Vérification du format de la date ainsi de sa cohérence|e863fa4|Date d'arrivée 09/12 inférieur à la date du jour: refus, date de depart 12/12 inferieur à la date d'arrivée: refus| oubli de la date du jour comme date d'arrivée|
-| 2 |18/12 12h29|1|Contrôle de la capacité de place| `16bc425` | Tester 2 adultes et 2 enfants pour Ylang: refus| |
-| 3 |18/12 12h40|1|Controle de sejour: un séjour de plus de 30 nuits ou sans adulte est maintenant refusé| `735861e` |Tester 0 adulte: refus; tester un sejour plus de 30j: refus| |
+| 1 | 18/12 12h01 | 1 | Vérification du format de la date ainsi de sa cohérence | `e863fa4` | Date d'arrivée 09/12 inférieur à la date du jour: refus, date de depart 12/12 inferieur à la date d'arrivée: refus | oubli de la date du jour comme date d'arrivée |
+| 2 | 18/12 12h29 | 1 | Contrôle de la capacité de place| `16bc425` | Tester 2 adultes et 2 enfants pour Ylang: refus| |
+| 3 | 18/12 12h40 | 1 | Controle de sejour: un séjour de plus de 30 nuits ou sans adulte est maintenant refusé | `735861e` |Tester 0 adulte: refus; tester un sejour plus de 30j: refus | |
+| 4 | 18/12 13h39 | 2 |Calcul de la saison de chaque nuit| `57421b1` | Séjour du 13/12 au 17/12/2026, jour au 01/12 : nuits du 13 et 14 en BASSE (100 %), nuits du 15 et 16 en HAUTE (150 %) | Haute saison de fin d'année à cheval sur deux années (15/12 au 05/01) : testée en deux morceaux |
+| 5 | 18/12 14h01 | 2 | Majoration de 20 % des nuits du vendredi et du samedi, et prix d'une nuit (base × saison % × week-end % / 10 000) | `d36d62b` | Ylang du 17 au 21/12/2026, jour au 01/12 : 180 000, 216 000, 216 000 et 180 000 Ar, soit 792 000 Ar au total | |
+| 6 | 18/12 14h25 | 2 | Séjour minimal : 5 nuits autour du 24/12 au 01/01, 3 nuits en haute saison, sinon 1 nuit | `a1b2c3d` | Ylang du 24 au 26/12/2026 refusé (2 nuits au lieu de 5), Vanille du 20 au 25/12/2026 accepté | |
 
-## Relectures croisées
+## Relectures croisées 
 
 À la fin de chaque niveau, relisez le code de votre binôme et notez ici une remarque.
 
 | Niveau | Hash relu | Remarque faite à l'autre | Suite donnée (hash) |
 |---|---|---|---|
-| 1 |9afc02d|trouverBungalow peut remplacer ma requête SELECT capacite dans la route, ce qui évite de dupliquer le code| |
+| 1 | 9afc02d | trouverBungalow peut remplacer ma requête SELECT capacite dans la route, ce qui évite de dupliquer le code | |
 | 2 | | | |
 | 3 | | | |
 
@@ -36,6 +39,6 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 
 | Niveau | Étiquette Git | Hash |
 |---|---|---|
-| 1 | `niveau-1` | |
+| 1 | `niveau-1` | 5806d13 |
 | 2 | `niveau-2` | |
 | 3 | `niveau-3` | |
