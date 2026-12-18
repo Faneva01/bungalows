@@ -1,8 +1,8 @@
 # Journal d'usage de l'IA individuel
 
-**Nom et prénom :** NOM Prénom
-**Numéro étudiant :** ETU0000
-**Binôme avec :** NOM Prénom (ETU0000)
+**Nom et prénom :** RATSARAHASIMBOLA Fanevasoa Fidèle
+**Numéro étudiant :** ETU004283
+**Binôme avec :** RAZAFIARIMANANA Jeannie Philberthe (ETU4279)
 
 ## Règle
 
@@ -18,16 +18,14 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 
 | N° | Heure | Outil et modèle | Demande (résumé en une phrase) | Réponse : gardée, modifiée ou rejetée | Vos modifications | Vérification faite (jeu d'essai, relecture) | Hash du commit |
 |---|---|---|---|---|---|---|---|
-| 0 | *(exemple)* 11h10 | Assistant X, modèle Y | Condition de chevauchement de deux périodes | Modifiée | `<=` remplacé par `<` après le tableau à la main | Tableau de l'énoncé : 4 cas sur 4 | `a1b2c3d` |
-| 1 | | | | | | | |
-| 2 | | | | | | | |
-| 3 | | | | | | | |
+| 1 | 18/12 matin | Claude , Google AI | Niveau 1 : Correction des fonctions sur `Disponibilite` et de `POST /devis`, aide pour corriger la fusion avec A | Gardée | logiques et syntaxes | 15 jeux d'essai du niveau 1 : OK | `9afc02d`, `40011ce` |
+| 2 | 18/12 après-midi | Claude et Chatgpt| Niveau 2 : verification `Paiement`  et suite de `POST /devis` | Gardée | Arrangement du code et les requêtes | Devis A à H : net, taxe, acompte OK | `fa5e829`, `af85083`, `90b266e` |
 
 ## Bilan personnel (trois à cinq lignes)
 
-1. Un cas où l'IA s'est trompée, et comment vous l'avez repéré :
-2. Une chose comprise grâce à elle :
-3. Une règle (R1 à R15) que vous savez maintenant expliquer sans elle :
+1. Un cas où l'IA s'est trompée, et comment vous l'avez repéré : elle a appelé `Validation::verifier()`, qui n'existait pas chez A ; repéré par l'erreur 500 sur `POST /devis` après la fusion.
+2. Une chose comprise grâce à elle : arrondir sans float avec `intdiv` (+50 pour l'ariary, +99 999 pour le millier supérieur).
+3. Une règle (R1 à R15) que vous savez maintenant expliquer sans elle : R2, deux séjours se chevauchent si `arrivée1 < départ2` et `départ1 > arrivée2`.
 
 ## Déclaration
 
