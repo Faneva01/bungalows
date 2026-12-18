@@ -58,5 +58,23 @@ final class Disponibilite {
         }
         return true;
     }
+
+    /* Bonus A: première date d'arrivée, à partir de $debut, pour $nbNuits nuits consécutives libres.
+     * On essaie chaque date pendant un an. Retourne la date, ou null si aucune.
+     */
+    public function prochaineArriveeLibre(int $idBungalow, int $nbNuits, string $debut): ?string
+    {
+        for ($i = 0; $i <= 365; $i++) {
+            $arrivee = Dates::ajouter($debut, $i);
+            $depart = Dates::ajouter($arrivee, $nbNuits);
+
+            if ($this->estDisponible($idBungalow, $arrivee, $depart)) {
+                return $arrivee;
+            }
+        }
+        return null;
+    }
+
+    
 }
 
