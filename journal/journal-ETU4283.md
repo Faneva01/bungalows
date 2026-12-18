@@ -17,10 +17,13 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 
 | N° | Date et heure | Niveau | Tâche réalisée | Hash du commit | Jeu d'essai vérifié | Remarque |
 |---|---|---|---|---|---|---|
-| 0 | *(exemple)* 18/12 10h50 | 1 | Contrôle de capacité (R3) | `a1b2c3d` | Vanille 2/5 : refus | Oubli de l'arrondi supérieur, corrigé |
-| 1 | | | | | | |
-| 2 | | | | | | |
-| 3 | | | | | | |
+| 1 | 18/12 10h58 | 0 | Projet de départ | `15188c3` | — | |
+| 2 | 18/12 11h11 | 0 | Répartition dans `NOTES.md` | `38a96c1` | — | |
+| 3 | 18/12 11h55 | 1 | Création de la classe `Disponibilite` | `b27729e` | — | |
+| 4 | 18/12 12h24 | 1 | Disponibilité R2 + route `POST /devis` | `9afc02d` | Ylang 14→16 : refus ; Ylang 16→18 : accepté ; Vanille 2→4 mars : refus | Bornes strictes `<` et `>` |
+| 5 | 18/12 12h45 | 1 | Fusion de ma branche R2 (PR #2) | `4984dfe` | — | |
+| 6 | 18/12 12h49 | 1 | Fusion de la branche de A (PR #1) | `9ce79a5` | Page en erreur | Routes en double |
+| 7 | 18/12 13h04 | 1 | Correction de la fusion (V1) | `40011ce` | 15 jeux d'essai : OK | |
 
 ## Relectures croisées
 
@@ -28,7 +31,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 
 | Niveau | Hash relu | Remarque faite à l'autre | Suite donnée (hash) |
 |---|---|---|---|
-| 1 | | | |
+| 1 | `e39f6b1` | Date invalide : afficher seulement ce refus (règle 2.4) | À faire |
 | 2 | | | |
 | 3 | | | |
 
