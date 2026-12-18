@@ -77,6 +77,13 @@ Flight::route('POST /devis', function () {
 
     // 3. Disponibilité (R2) : seulement si la demande est valide
     if (count($erreurs) === 0) {
+    // 2. Validation de la demande (R1, R3, R4)
+    $erreurs = Validation::verifier($demande, (int) $bungalow['capacite'], $jour);
+
+    // 3. Séjour minimal (R7) et disponibilité (R2) : seulement si la demande est valide
+    if (count($erreurs) === 0) {
+        $erreurs = array_merge($erreurs, Tarif::verificationSejourMinimal($demande['arrivee'], $demande['depart']));
+
         $libre = $disponibilite->estDisponible($demande['id_bungalow'], $demande['arrivee'], $demande['depart']);
         if ($libre === false) {
             $erreurs[] = "Le bungalow " . $bungalow['nom'] . " n'est pas disponible du "
@@ -94,6 +101,19 @@ Flight::route('POST /devis', function () {
     // 5. Prix des nuits, puis remises, taxe, acompte
     $prixNuits = Tarif::prixNuits((int) $bungalow['prix_base'], $demande['arrivee'], $demande['depart']);
     $hauteSaison = Tarif::hauteSaison($demande['arrivee'], $demande['depart']);
+    // 5. Prix des nuits (R5, R6), puis remises, taxe, acompte (R8 à R12)
+    $detail = Tarif::detailNuits((int) $bungalow['prix_base'], $demande['arrivee'], $demande['depart']);
+
+    $prixNuits = [];
+    $hauteSaison = false;
+    foreach ($detail as $ligne) {
+        $nuit = $ligne[0];
+        $prixNuits[] = $ligne[1];
+        if (Tarif::saison($nuit) === Tarif::HAUTE) {
+            $hauteSaison = true;
+        }
+    }
+
     $devis = Paiement::devis(Base::ouvrir(), $demande, $prixNuits, $hauteSaison, $jour);
 
     $texteRemise = 'aucune';
@@ -111,11 +131,6 @@ Flight::route('POST /devis', function () {
         ['Total', $devis['total']],
         ['Acompte à verser en ligne', $devis['acompte']],
     ];
-
-    $detail = [];
-    foreach ($prixNuits as $nuit => $prix) {
-        $detail[] = [$nuit, $prix];
-    }
 
     $resultat = ['lignes' => $lignes, 'detail' => $detail, 'reservable' => false];
     page(['saisie' => $demande, 'resultat' => $resultat]);
