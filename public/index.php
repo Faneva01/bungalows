@@ -1,13 +1,13 @@
 <?php
 declare(strict_types=1);
 
-use Bungalows\Disponibilite;
-
 // Lancer : php -S localhost:8000 -t public   (depuis le dossier du projet)
 require __DIR__ . '/../vendor/autoload.php';
 
 use Bungalows\Base;
 use Bungalows\Dates;
+use Bungalows\Disponibilite;
+use Bungalows\Tarif;
 use Bungalows\Validation;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
@@ -54,10 +54,10 @@ function jourDuFormulaire(): string
     return $jour !== '' ? $jour : date('Y-m-d');
 }
 
-// À AJOUTER PAR VOUS (voir tp-etudiant.md) :
-//   POST /devis          calcule et affiche le devis, ou les refus
 Flight::route('GET /', fn () => page());
 
+// À AJOUTER PAR VOUS (voir tp-etudiant.md) :
+//   POST /devis          calcule et affiche le devis, ou les refus
 Flight::route('POST /devis', function () {
     $demande = demande();
     $jour = jourDuFormulaire();
@@ -71,7 +71,7 @@ Flight::route('POST /devis', function () {
         return;
     }
 
-    // 2. Validation de la demande (R1, R3, R4)
+    // 2. Validation de la demande (R1, R3, R4, R7)
     $erreurs = Validation::verifier($demande, (int) $bungalow['capacite'], $jour);
 
     // 3. Séjour minimal  et disponibilité : seulement si la demande est valide
