@@ -102,7 +102,24 @@ Flight::route('POST /devis', function () {
         $texteRemise = $devis['remise_type'] . ' ' . $devis['remise_pourcentage'] . ' % : '
             . number_format($devis['remise'], 0, ',', ' ') . ' Ar';
     }
-    
+        $lignes = [
+        ['Nombre de nuits', (string) $devis['nuits']],
+        ['Sous-total', $devis['sous_total']],
+        ['Remise', $texteRemise],
+        ['Net', $devis['net']],
+        ['Taxe de séjour (payée sur place)', $devis['taxe']],
+        ['Total', $devis['total']],
+        ['Acompte à verser en ligne', $devis['acompte']],
+    ];
+
+    $detail = [];
+    foreach ($prixNuits as $nuit => $prix) {
+        $detail[] = [$nuit, $prix];
+    }
+
+    $resultat = ['lignes' => $lignes, 'detail' => $detail, 'reservable' => false];
+    page(['saisie' => $demande, 'resultat' => $resultat]);
+
 });
 
 //   POST /reserver       enregistre la réservation
