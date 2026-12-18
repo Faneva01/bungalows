@@ -74,8 +74,10 @@ Flight::route('POST /devis', function () {
     // 2. Validation de la demande (R1, R3, R4, R7)
     $erreurs = Validation::verifier($demande, (int) $bungalow['capacite'], $jour);
 
-    // 3. Disponibilité (R2) : seulement si la demande est valide
+    // 3. Séjour minimal  et disponibilité : seulement si la demande est valide
     if (count($erreurs) === 0) {
+        $erreurs = array_merge($erreurs, Tarif::sejourMinimal($demande['arrivee'], $demande['depart']));
+
         $libre = $disponibilite->estDisponible($demande['id_bungalow'], $demande['arrivee'], $demande['depart']);
         if ($libre === false) {
             $erreurs[] = "Le bungalow " . $bungalow['nom'] . " n'est pas disponible du "
@@ -83,21 +85,41 @@ Flight::route('POST /devis', function () {
         }
     }
 
-    // 4. Affichage : les refus, ou le détail des nuits (R5, R6)
+    // 4. S'il y a des refus : on les affiche
     if (count($erreurs) > 0) {
         $resultat = ['erreurs' => $erreurs, 'reservable' => false];
         page(['saisie' => $demande, 'resultat' => $resultat]);
-    } else {
-        $detail = Tarif::detailNuits((int) $bungalow['prix_base'], $demande['arrivee'], $demande['depart']);
-        $total = array_sum(array_column($detail, 1));
-        $lignes = [
-            ['Nombre de nuits', count($detail) . ' nuit(s)'],
-            ['Total des nuits', $total],
-        ];
-        $resultat = ['lignes' => $lignes, 'detail' => $detail, 'reservable' => false];
-        $message = ['type' => 'ok', 'texte' => 'Demande acceptable : le bungalow ' . $bungalow['nom'] . ' est libre.'];
-        page(['saisie' => $demande, 'resultat' => $resultat, 'message' => $message]);
+        return;
     }
+
+    // 5. prix des nuits , puis remises, taxe, acompte 
+    $prixNuits = Tarif::prixNuits((int) $bungalow['prix_base'], $demande['arrivee'], $demande['depart']);
+    $hauteSaison = Tarif::hauteSaison($demande['arrivee'], $demande['depart']);
+    $devis = Paiement::devis(Base::ouvrir(), $demande, $prixNuits, $hauteSaison, $jour);
+
+    $texteRemise = 'aucune';
+    if ($devis['remise_pourcentage'] > 0) {
+        $texteRemise = $devis['remise_type'] . ' ' . $devis['remise_pourcentage'] . ' % : '
+            . number_format($devis['remise'], 0, ',', ' ') . ' Ar';
+    }
+        $lignes = [
+        ['Nombre de nuits', (string) $devis['nuits']],
+        ['Sous-total', $devis['sous_total']],
+        ['Remise', $texteRemise],
+        ['Net', $devis['net']],
+        ['Taxe de séjour (payée sur place)', $devis['taxe']],
+        ['Total', $devis['total']],
+        ['Acompte à verser en ligne', $devis['acompte']],
+    ];
+
+    $detail = [];
+    foreach ($prixNuits as $nuit => $prix) {
+        $detail[] = [$nuit, $prix];
+    }
+
+    $resultat = ['lignes' => $lignes, 'detail' => $detail, 'reservable' => false];
+    page(['saisie' => $demande, 'resultat' => $resultat]);
+
 });
 
 //   POST /reserver       enregistre la réservation

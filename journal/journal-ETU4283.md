@@ -24,6 +24,13 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 5 | 18/12 12h45 | 1 | Fusion de ma branche R2 (PR #2) | `4984dfe` | — | |
 | 6 | 18/12 12h49 | 1 | Fusion de la branche de A (PR #1) | `9ce79a5` | Page en erreur | Routes en double |
 | 7 | 18/12 13h04 | 1 | Correction de la fusion (V1) | `40011ce` | 15 jeux d'essai : OK | |
+| 8 | 18/12 13h19 | 1 | Résolution des conflits V1 | `8ec5e02` | — | |
+| 9 | 18/12 13h20 | 1 | Fusion de `develop` dans `main` (PR #3) + tag `niveau-1` | `5806d13` | 15 jeux d'essai : OK | |
+| 10 | 18/12 13h49 | 2 | Remise de longue durée (R8) + nombre de séjours terminés (R9) | `fa5e829` | 7 nuits : 10 % ; 14 nuits : 15 % ; faly : 5 séjours ; rakoto : 2 | Email : minuscules, sans espaces |
+| 11 | 18/12 13h54 | 2 | Remise de fidélité (R9) + choix de la remise (R10) | `96e009f` | C : longue durée 10 % gardée ; D : fidélité 8 % | Égalité : durée gardée |
+| 12 | 18/12 14h04 | 2 | Montant de la remise, taxe (R11), acompte (R12), devis complet | `af85083` | A à H : net, taxe et acompte OK (9/9) | Arrondis avec `intdiv`, sans float |
+| 13 | 18/12 14h12 | 2 | Route `POST /devis` : séjour minimal + devis | `f0e385c` | — (attend la classe `Tarif` de A) | |
+| 14 | 18/12 14h13 | 2 | Affichage du devis et du détail nuit par nuit | `90b266e` | — (attend la classe `Tarif` de A) | |
 
 ## Relectures croisées
 
@@ -39,6 +46,6 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 
 | Niveau | Étiquette Git | Hash |
 |---|---|---|
-| 1 | `niveau-1` | |
+| 1 | `niveau-1` |  5806d13 |
 | 2 | `niveau-2` | |
 | 3 | `niveau-3` | |
