@@ -133,7 +133,33 @@ Flight::route('POST /devis', function () {
     page(['saisie' => $demande, 'resultat' => $resultat]);
 });
 
-//   POST /reserver       enregistre la réservation
+// POST /reserver 
+Flight::route('POST /reserver', function () {
+    $demande = demande();
+    $jour = jourDuFormulaire();
+    $etude = etudierDemande($demande, $jour);
+
+    if ($demande['nom_client'] === '' || $demande['email'] === '') {
+        $etude['erreurs'][] = "Le nom et l'email du client sont obligatoires pour réserver.";
+    }
+    if (count($etude['erreurs']) > 0) {
+        $resultat = ['erreurs' => $etude['erreurs'], 'reservable' => false];
+        page(['saisie' => $demande, 'resultat' => $resultat]);
+        return;
+    }
+
+    $reservation = new Reservation(Base::ouvrir());
+    $id = $reservation->reserver($demande, $etude['devis'], $jour);
+
+    if ($id === null) {
+        $message = ['type' => 'erreur', 'texte' => "Réservation refusée : le bungalow vient d'être réservé par un autre client."];
+    } else {
+        $message = ['type' => 'ok', 'texte' => "Réservation n° $id enregistrée. Acompte versé : "
+            . number_format($etude['devis']['acompte'], 0, ',', ' ') . ' Ar.'];
+    }
+    page(['message' => $message]);
+});
+
 //   POST /annuler/@id    annule une réservation
 
 Flight::start();
